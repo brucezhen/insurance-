@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Local and system files
+.DS_Store
+*.log
+
+# TypeScript and Vite temporary files
+*.tsbuildinfo
+node_modules/.vite/
+node_modules/.vite-temp/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Editor settings
+.vscode/
+.idea/
+
+# Keep dist tracked: the Aliyun server serves the committed static build.
+!dist/
