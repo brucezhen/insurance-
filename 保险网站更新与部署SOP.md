@@ -1,135 +1,83 @@
-# 保险产品可视化网站更新与部署 SOP
+# 保险网站更新与部署 SOP
 
-本项目采用纯前端静态部署：
+日常更新流程：Mac 修改并预览 → 构建 `dist/` → 提交并推送 GitHub → 阿里云拉取 → 公网验收。
 
-```text
-Mac 本地修改和构建
-→ Git 提交
-→ 推送 GitHub
-→ 阿里云服务器 git pull
-→ 浏览器和 iPad 验收
-```
-
-## 一、项目信息
-
-| 项目 | 当前值 |
+| 项目 | 地址 |
 | --- | --- |
 | Mac 项目目录 | `/Users/brucezhen/Desktop/港险产品智能化介绍` |
-| GitHub 仓库 | `https://github.com/brucezhen/insurance-` |
-| 服务器 SSH 别名 | `aliyun` |
-| 服务器公网 IP | `47.103.114.254` |
-| 建议服务器目录 | `/var/www/insurance_web` |
-| 网站发布目录 | `/var/www/insurance_web/dist` |
-| 建议临时访问路径 | `http://47.103.114.254/insurance/` |
+| 本地开发预览 | `http://localhost:5173/` |
+| 本地生产预览 | `http://localhost:4173/` |
+| GitHub | `https://github.com/brucezhen/insurance-` |
+| 阿里云 SSH 别名 | `aliyun` |
+| 服务器仓库 | `/var/www/insurance_web` |
+| Nginx 发布目录 | `/var/www/insurance_web/dist` |
+| 公网根地址 | `http://47.103.114.254/` |
 
-`dist/` 会提交到 Git，服务器不需要安装 Node.js 或执行前端构建。
-
-## 二、本地开发
+## 1. Mac 本地修改与预览
 
 ```bash
 cd "/Users/brucezhen/Desktop/港险产品智能化介绍"
-npm install
+git status --short --branch
+```
+
+如果工作区干净，开始修改前运行 `git pull --ff-only`。首次下载项目或 `package-lock.json` 有变化时，执行 `npm ci`。然后启动开发预览：
+
+```bash
 npm run dev
 ```
 
-如果 5173 已被占用：
+打开 `http://localhost:5173/`。人民币视角可用 `http://localhost:5173/?currency=cny`。iPad 和 Mac 连同一 Wi-Fi 时，用 iPad 打开 Vite 当次显示的 `Network` 地址。
+
+每个项目只运行一个 Vite 开发进程。修改文件后刷新原来的页面即可，结束时在运行 Vite 的终端按 **Control + C**。
+
+### 遇到 Vite 启动报错
+
+- **`Found another Vite dev process`**：优先打开报错里列出的地址。如果之前按过 **Control + Z**，回到原终端执行 `jobs -l`，找到挂起的任务，例如编号为 1 就执行 `fg %1`。恢复后可以直接刷新网页。需要重启时，先按 **Control + C**，再执行 `npm run dev`。
+- **原终端已找不到**：用 `ps -p <PID> -o pid=,stat=,command=` 核对报错里的 PID，状态带 `T` 表示暂停。确认是本项目的旧 Vite 才对该 PID 发送 `kill -TERM <PID>`，如果仍暂停，再发 `kill -CONT <PID>` 让它处理退出信号。确认退出后重新启动。
+- **`Port 5173 is already in use`**：先确认 5173 上是否已经是本项目。若是其他服务，可执行 `npm run dev -- --port 5174`，按终端显示的地址打开。Vite 配置为端口冲突时直接报错，避免无提示切换端口。项目进程锁仍需先处理，换端口无法解除该锁。
+
+## 2. 构建并发布到 GitHub
 
 ```bash
-npm run dev -- --port 5174
-```
-
-## 三、每次发布
-
-```bash
-cd "/Users/brucezhen/Desktop/港险产品智能化介绍"
-git pull --ff-only
 npm run build
-git status
-git add .
-git commit -m "style: describe the update"
-git push
 ```
 
-必须在提交前执行 `npm run build`，确保服务器拉取到最新的 `dist/`。
+需要核对生产文件时，另开终端执行 `npm run preview`，打开 `http://localhost:4173/`。预览完成后按 **Control + C**。
 
-## 四、服务器首次部署
+确认无误后提交源码、文档及最新构建产物。下面以本次改动为例，以后按实际修改范围暂存并更新提交说明。
 
 ```bash
-ssh aliyun
-cd /var/www
-sudo git clone git@github.com:brucezhen/insurance-.git insurance_web
-sudo chown -R $USER:$USER /var/www/insurance_web
-ls -lah /var/www/insurance_web/dist
+git status --short
+git add -- src/App.tsx src/styles.css public/sw.js vite.config.ts dist/ "保险网站更新与部署SOP.md"
+git diff --cached --stat
+git commit -m "feat: add five-year and currency analysis"
+git push origin main
 ```
 
-在现有 Nginx `server` 配置的 `location /` 前加入：
+每次发布页面改动都要先构建。`dist/` 随提交发布，阿里云直接提供这些文件。
+含客户姓名的原始利益演示图片仅留在本机。发布时检查 `dist/` 和待提交文件。
 
-```nginx
-location = /insurance {
-    return 301 /insurance/;
-}
-
-location ^~ /insurance/ {
-    alias /var/www/insurance_web/dist/;
-    index index.html;
-}
-```
-
-检查并重载：
-
-```bash
-sudo nginx -t
-sudo systemctl reload nginx
-```
-
-## 五、服务器日常更新
+## 3. 阿里云拉取并验收
 
 ```bash
 ssh aliyun
 cd /var/www/insurance_web
-git status
+git status --short --branch
 git pull --ff-only
 git log -1 --oneline
-exit
 ```
 
-静态文件更新通常不需要重启 Nginx。
+服务器上的提交号应与 Mac 上用于发布的提交号一致。用 `bruce` 账号拉取。日常更新静态文件无需重新启动 Nginx。若首次切换站点地址或调整 Nginx，先用 `sudo nginx -t` 验证配置，通过后才执行 `sudo systemctl reload nginx`。
 
-## 六、发布验收
+用无痕窗口检查实际公网地址，再用 iPad 横屏核对。按根地址方案部署时，首页应显示保险网站。
 
-- 默认展示方案 A、第 20 年及 100% 原始演示情景。
-- 三个方案的保费与现金价值数据正确。
-- 时间轴、快捷年份及图表选点联动正常。
-- 第 1 年封闭期和本金损失提示清晰。
-- 第 2 年没有承诺实际退保条件。
-- 保证与非保证利益明确区分。
-- 定存对比明确标注为固定利率模拟。
-- 高级设置中的敏感性分析标注为自定义情景。
-- iPad 横屏无需频繁滚动即可完成核心讲解。
-- 手机和桌面浏览器没有横向溢出。
+- 默认打开是方案 C、第 5 年、美元视角和 100% 原始演示，首屏显示前期退保风险。
+- 切换第 5 年后，美元口径保证年化 IRR 约为 4.35%，并说明其按现金价值及实际投入计算。
+- 人民币案例在投保时和未来汇率同为 7.20 时，初始等值投入为 ¥1,015,200，第 5 年等值保证价值为 ¥1,256,076。切换未来汇率后，人民币金额与 IRR 应联动。
+- 第 1 年封闭期提示、非保证利益及定存模拟口径应清晰可见。
 
-如果页面仍显示旧版本，可关闭标签页后重新打开，或清理该网站缓存。项目启用了 Service Worker，更新后需要在线刷新一次才能更新离线缓存。
+如果本地新版正常而公网还是旧版，先比对服务器提交号和 Nginx 发布目录，再用无痕窗口排查缓存。HTTPS 下还可检查 Service Worker 是否仍在使用旧缓存。
 
-## 七、安全回退
+## 4. 回退发布
 
-本地查看最近提交：
-
-```bash
-git log --oneline -5
-```
-
-使用可追溯的撤销提交：
-
-```bash
-git revert 提交编号
-git push
-```
-
-然后在服务器执行：
-
-```bash
-cd /var/www/insurance_web
-git pull --ff-only
-```
-
-不要直接在服务器修改网页，也不要未经确认执行 `git reset --hard`。
+在 Mac 上用 `git log --oneline -5` 找到要回退的发布提交。确认后执行 `git revert <提交号>`，检查回退同时覆盖源码和对应的 `dist/`，再推送 GitHub。服务器按第 3 步拉取并重新验收。

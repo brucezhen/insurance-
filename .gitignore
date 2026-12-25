@@ -21,3 +21,8 @@ node_modules/.vite-temp/
 
 # Keep dist tracked: the Aliyun server serves the committed static build.
 !dist/
+
+# Original illustrations with customer names stay local.
+/3978.PNG
+/3979_1797144383.JPG
+/3982_1797144511.JPG
