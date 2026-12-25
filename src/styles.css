@@ -50,3 +50,38 @@ main{max-width:1536px;padding-inline:clamp(16px,2.5vw,44px)}
   .metric-band strong{font-size:clamp(21px,6vw,28px)}
   .topbar{position:static}
 }
+
+@media(max-width:760px){
+  .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;min-height:0;padding:10px 12px}
+  .topbar .identity{grid-area:1/1;min-width:0}
+  .topbar .identity h1{font-size:1.05rem}
+  .topbar .identity p{margin-top:2px}
+  .topbar .top-actions{display:contents}
+  .top-actions .utility:last-child{grid-area:1/2;align-self:center;height:34px}
+  .top-actions .plan-switch{grid-area:2/1/3/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px}
+  .top-actions .plan-switch button{width:100%;min-width:0;justify-content:center;white-space:nowrap;padding-inline:3px;font-size:.78rem}
+  .metric-band{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric-band>div{padding:8px 9px}
+  .metric-band label{white-space:normal;line-height:1.25;font-size:.75rem}
+  .metric-band strong{margin-top:4px;font-size:clamp(18px,5.5vw,27px);white-space:normal;overflow-wrap:anywhere}
+  .metric-band strong small{margin-right:4px;font-size:.65rem}
+  .metric-band p{margin-top:3px;font-size:.69rem;line-height:1.3}
+  .workspace{min-width:0}
+  .chart-heading{height:auto;grid-template-columns:minmax(0,1fr);gap:10px}
+  .chart-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;justify-items:start}
+  .chart-controls .mode-switch{grid-column:1/-1}
+  .chart-controls button,.chart-controls .compare-toggle{min-height:36px}
+  .chart-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;margin-top:4px;line-height:1.3}
+  .chart-legend span{min-width:0;overflow-wrap:anywhere}
+  .chart-legend span:before{flex:0 0 12px}
+  .wealth-chart{width:100%;min-width:0}
+  .chart-tip{min-width:0;max-width:min(245px,75vw);white-space:normal}
+  .chart-tip div{grid-template-columns:8px minmax(0,1fr) auto}
+  .slider-row{grid-template-columns:16px minmax(0,1fr) 20px}
+  .slider-row input{min-width:0;margin-inline:0}
+  .quick-years{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-top:8px}
+  .quick-years button{min-width:0;padding-inline:0}
+  .fx-controls input{min-width:0;margin-inline:0}
+  .fx-results strong,.fx-gap strong{overflow-wrap:anywhere}
+  .table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}

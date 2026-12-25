@@ -103,7 +103,7 @@ export default function App(){
         if(!list.length)return ''
         return `<div class="chart-tip"><span>第 ${list[0].value[0]} 保单年度${list[0].value[0]===1&&view==='irr'?' · 封闭期账面测算':''}</span>${list.map((x:any)=>`<div><i style="background:${x.color}"></i>${x.seriesName}<b>${view==='irr'?Number(x.value[1]).toFixed(2)+'%':currencyLabel+' '+money(Number(x.value[1]),unit==='wan')}</b></div>`).join('')}</div>`
       }},
-      xAxis:{type:'value',min:1,max:20,interval:1,axisLine:{lineStyle:{color:'#CDD0D0'}},axisTick:{show:false},axisLabel:{color:P.muted,fontSize:11,formatter:(v:number)=>quick.includes(v)?`${v}年`:''},splitLine:{show:false}},
+      xAxis:{type:'value',min:1,max:20,interval:1,axisLine:{lineStyle:{color:'#CDD0D0'}},axisTick:{show:false},axisLabel:{hideOverlap:true,color:P.muted,fontSize:11,formatter:(v:number)=>quick.includes(v)?`${v}年`:''},splitLine:{show:false}},
       yAxis:{type:'value',scale:true,axisLine:{show:false},axisTick:{show:false},axisLabel:{color:P.muted,fontSize:11,formatter:(v:number)=>view==='irr'?`${v.toFixed(0)}%`:axisMoney(v)},splitLine:{lineStyle:{color:'#EBE9E5'}}},
       series
     }
@@ -143,12 +143,12 @@ export default function App(){
         <small>美元口径，基于 6% 示例保费优惠。第 5 年为观察节点，保障期为 20 年。</small>
       </section>
 
-      <p className="early-risk"><b>前期退保风险</b>　第 1 年演示现金价值较实际美元投入低约 {percent(firstYearLoss)}，原图标注封闭期。退保和领取条件以正式保单为准。</p>
+      <p className="early-risk"><b>前期退保风险</b>　第 1 年演示现金价值较实际美元投入低约 {percent(firstYearLoss)}，第 1 年现金价值仅供封闭期演示，退保和领取条件以正式保单为准。</p>
       <section className="metric-band">
         <div><label>实际投入本金</label><strong><small>{currencyLabel}</small>{displayMoney(initialValue)}</strong><p>{cny?`按投保时汇率 ${entryFx.toFixed(2)} 换算`:`原始保费 ${money(plan.premium)} · 示例优惠 ${money(plan.premium-plan.paid)}`}</p></div>
         <div><label>{custom?'模拟现金价值':'演示总现金价值'} · 第 {year} 年</label><strong className="accent"><small>{currencyLabel}</small>{displayMoney(totalValue)}</strong><p>保证现金价值 {currencyLabel} {displayMoney(guaranteedValue)}</p></div>
         <div><label>累计盈亏</label><strong className={gain<0?'loss':''}><small>{currencyLabel}</small>{gain<0?'−':'+'}{displayMoney(Math.abs(gain))}</strong><p>现金价值减实际投入</p></div>
-        <div><label>{custom?'模拟':'演示'}复利年化 IRR · {currencyLabel}</label><strong>{year===1?'封闭期':percent(totalIrr)}</strong><p>{year===1?'原图第 1 年标注封闭期':`保证价值 IRR ${percent(guaranteedIrr)}`}</p></div>
+        <div><label>{custom?'模拟':'演示'}复利年化 IRR · {currencyLabel}</label><strong>{year===1?'封闭期':percent(totalIrr)}</strong><p>{year===1?'第 1 年现金价值仅供演示':`保证价值 IRR ${percent(guaranteedIrr)}`}</p></div>
       </section>
 
       <section className="workspace">
@@ -229,7 +229,7 @@ export default function App(){
 
       <section className="details">
         <button className="details-toggle" onClick={()=>setTableOpen(!tableOpen)}><span><b>完整利益演示表</b><small>仅展示计划书已提供的 12 个保单年度</small></span><ChevronDown className={tableOpen?'open':''}/></button>
-        {tableOpen&&<div className="table-wrap"><table><thead><tr><th>保单年度</th><th>对应年龄</th><th>保证现金价值</th><th>非保证利益</th><th>{scenario!==100?'情景总价值':'演示总现金价值'}</th><th>保证 IRR</th><th>{scenario!==100?'情景 IRR':'演示 IRR'}</th><th>累计盈亏</th></tr></thead><tbody>{plan.benefits.map(p=>{const t=scenarioValue(p.guaranteed,p.total,scenario/100);return <tr key={p.year} onClick={()=>{setYear(p.year);scrollTo({top:0,behavior:'smooth'})}}><td>{p.year}</td><td>{plan.age+p.year} 岁</td><td>{money(p.guaranteed,unit==='wan')}</td><td>{money(t-p.guaranteed,unit==='wan')}</td><td>{money(t,unit==='wan')}</td><td>{p.year===1?'封闭期':percent(irr(p.guaranteed,plan.paid,p.year))}</td><td>{p.year===1?'封闭期':percent(irr(t,plan.paid,p.year))}</td><td className={t<plan.paid?'loss':''}>{t>=plan.paid?'+':''}{money(t-plan.paid,unit==='wan')}</td></tr>})}</tbody></table></div>}
+        {tableOpen&&<div className="table-wrap" role="region" aria-label="完整利益演示表，可左右滑动查看" tabIndex={0}><table><thead><tr><th>保单年度</th><th>对应年龄</th><th>保证现金价值</th><th>非保证利益</th><th>{scenario!==100?'情景总价值':'演示总现金价值'}</th><th>保证 IRR</th><th>{scenario!==100?'情景 IRR':'演示 IRR'}</th><th>累计盈亏</th></tr></thead><tbody>{plan.benefits.map(p=>{const t=scenarioValue(p.guaranteed,p.total,scenario/100);return <tr key={p.year} onClick={()=>{setYear(p.year);scrollTo({top:0,behavior:'smooth'})}}><td>{p.year}</td><td>{plan.age+p.year} 岁</td><td>{money(p.guaranteed,unit==='wan')}</td><td>{money(t-p.guaranteed,unit==='wan')}</td><td>{money(t,unit==='wan')}</td><td>{p.year===1?'封闭期':percent(irr(p.guaranteed,plan.paid,p.year))}</td><td>{p.year===1?'封闭期':percent(irr(t,plan.paid,p.year))}</td><td className={t<plan.paid?'loss':''}>{t>=plan.paid?'+':''}{money(t-plan.paid,unit==='wan')}</td></tr>})}</tbody></table></div>}
         <div className="compliance"><p><b>重要说明</b>　<sup>1</sup>第5年4.35%为按优惠后实际投入与第5年保证现金价值计算的年化 IRR，并非每年派息。非保证利益并非保证收益；6%优惠仅为当前示例。</p><p>人民币金额为汇率情景换算，实际结果还可能受银行买卖价差、费用及兑换安排影响。数据未补造缺失年度或推测20年后利益，正式对客使用前须核对官方计划书、合同及公司合规要求。</p></div>
       </section>
     </main>
